@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Book Appointment with {{ clinician.display_name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-8" style="max-width: 800px;">
+    <div class="page-header">
+        <a href="{% url 'appointments:clinician_list' %}" class="btn btn--ghost btn--sm mb-4">
+            ← Back to Clinicians
+        </a>
+        <h1>Book Appointment</h1>
+    </div>
+
+    <div class="card mb-6">
+        <div class="card-body">
+            <div style="display: flex; gap: var(--space-4); align-items: center;">
+                <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--color-primary-light); color: var(--color-primary-dark); display: flex; align-items: center; justify-content: center; font-size: var(--font-size-xl); font-weight: bold; flex-shrink: 0;">
+                    {{ clinician.user.first_name.0 }}{{ clinician.user.last_name.0 }}
+                </div>
+                <div>
+                    <h2 style="margin-bottom: var(--space-1); font-size: var(--font-size-lg);">{{ clinician.display_name }}</h2>
+                    <div style="display: flex; flex-wrap: wrap; gap: var(--space-1);">
+                        {% for spec in clinician.specialties.all %}
+                        <span class="specialty-tag" style="background: var(--color-bg); border: 1px solid var(--color-border); font-size: 11px;">
+                            {{ spec.name }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6);">
+        <!-- Booking Form -->
+        <div class="card">
+            <div class="card-header">
+                <h3>Select Date & Time</h3>
+            </div>
+            <div class="card-body">
+                <form method="post" id="booking-form">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert--danger mb-4">
+                        {% for error in form.non_field_errors %}
+                        <p style="margin: 0;">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="form-group mb-4">
+                        <label for="{{ form.scheduled_date.id_for_label }}" class="form-label" style="display: block; font-weight: var(--font-weight-medium); margin-bottom: var(--space-2);">Date</label>
+                        {{ form.scheduled_date }}
+                        {% if form.scheduled_date.errors %}
+                        <p class="text-danger" style="font-size: var(--font-size-sm); margin-top: var(--space-1);">{{ form.scheduled_date.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label for="{{ form.scheduled_time.id_for_label }}" class="form-label" style="display: block; font-weight: var(--font-weight-medium); margin-bottom: var(--space-2);">Time</label>
+                        {{ form.scheduled_time }}
+                        {% if form.scheduled_time.errors %}
+                        <p class="text-danger" style="font-size: var(--font-size-sm); margin-top: var(--space-1);">{{ form.scheduled_time.errors.0 }}</p>
+                        {% endif %}
+                        <p class="text-muted mt-2" style="font-size: var(--font-size-sm);">Standard appointment duration is 30 minutes.</p>
+                    </div>
+
+                    <div class="form-group mb-6">
+                        <label for="{{ form.patient_notes.id_for_label }}" class="form-label" style="display: block; font-weight: var(--font-weight-medium); margin-bottom: var(--space-2);">Reason for Visit</label>
+                        {{ form.patient_notes }}
+                        {% if form.patient_notes.errors %}
+                        <p class="text-danger" style="font-size: var(--font-size-sm); margin-top: var(--space-1);">{{ form.patient_notes.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn--primary" style="width: 100%; justify-content: center;">
+                        Request Appointment
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Clinician Availability -->
+        <div class="card" style="align-self: start;">
+            <div class="card-header">
+                <h3>Availability Schedule</h3>
+            </div>
+            <div class="card-body">
+                {% if slots %}
+                <ul style="display: flex; flex-direction: column; gap: var(--space-3);">
+                    {% regroup slots by get_day_of_week_display as days_list %}
+                    {% for day in days_list %}
+                    <li style="padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-divider);">
+                        <strong style="display: block; margin-bottom: var(--space-1);">{{ day.grouper }}</strong>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            {% for slot in day.list %}
+                            <span class="text-muted" style="font-size: var(--font-size-sm);">
+                                🕒 {{ slot.start_time|time:"g:i A" }} - {{ slot.end_time|time:"g:i A" }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <p class="text-info mt-4" style="font-size: var(--font-size-sm); background: var(--color-info-light); padding: var(--space-2); border-radius: var(--radius-sm);">
+                    ℹ️ Note: Your request is subject to the clinician's final approval.
+                </p>
+                {% else %}
+                <p class="text-muted">This clinician has not posted a regular schedule. Please contact the hospital directly.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

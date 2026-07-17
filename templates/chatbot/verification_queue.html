@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Verification Queue{% endblock %}
+
+{% block content %}
+<div class="container mt-8">
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+            <h1>Verification Queue</h1>
+            <p class="text-muted">Review and verify AI-generated answers for patients.</p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-6">
+        <div class="card-body">
+            <form method="get" class="flex" style="display: flex; gap: var(--space-4); align-items: flex-end; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 200px;">
+                    <label for="status" style="display: block; font-size: var(--font-size-sm); margin-bottom: var(--space-2); color: var(--color-text-secondary); font-weight: var(--font-weight-medium);">Filter by Status</label>
+                    <select id="status" name="status" class="form-input">
+                        <option value="">All Statuses</option>
+                        <option value="PENDING" {% if request.GET.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                        <option value="ASSIGNED" {% if request.GET.status == 'ASSIGNED' %}selected{% endif %}>Assigned to Me</option>
+                        <option value="VERIFIED" {% if request.GET.status == 'VERIFIED' %}selected{% endif %}>Verified</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn--primary" style="height: 44px; padding: 0 var(--space-6);">Filter</button>
+                <a href="{% url 'chatbot:verification_queue' %}" class="btn btn--ghost" style="height: 44px; padding: 0 var(--space-4);">Clear</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Query List -->
+    <div class="card">
+        <div class="card-body" style="padding: 0;">
+            {% if queries %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; text-align: left; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--color-border); background: var(--color-bg);">
+                            <th style="padding: var(--space-3) var(--space-4); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary);">Urgency</th>
+                            <th style="padding: var(--space-3) var(--space-4); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary);">Question</th>
+                            <th style="padding: var(--space-3) var(--space-4); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary);">Status</th>
+                            <th style="padding: var(--space-3) var(--space-4); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary);">Time</th>
+                            <th style="padding: var(--space-3) var(--space-4); text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for query in queries %}
+                        <tr style="border-bottom: 1px solid var(--color-divider); transition: background 0.2s ease;" class="hover-bg">
+                            <td style="padding: var(--space-4);">
+                                <span class="badge badge--urgency-{{ query.urgency_level|lower }}">
+                                    {{ query.get_urgency_level_display }}
+                                </span>
+                            </td>
+                            <td style="padding: var(--space-4);">
+                                <div style="max-width: 400px;">
+                                    <strong style="display: block; color: var(--color-text); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                        {{ query.question }}
+                                    </strong>
+                                    {% if query.specialty %}
+                                    <span class="specialty-tag" style="background: var(--color-bg); border: 1px solid var(--color-border); font-size: 11px; padding: 2px 6px;">{{ query.specialty.name }}</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td style="padding: var(--space-4);">
+                                {% if query.status == 'VERIFIED' or query.status == 'CORRECTED' %}
+                                <span class="badge badge--success">{{ query.get_status_display }}</span>
+                                {% elif query.status == 'PENDING' %}
+                                <span class="badge badge--warning">{{ query.get_status_display }}</span>
+                                {% elif query.status == 'ASSIGNED' %}
+                                <span class="badge badge--info">{{ query.get_status_display }}</span>
+                                {% else %}
+                                <span class="badge badge--neutral">{{ query.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: var(--space-4); color: var(--color-text-secondary); font-size: var(--font-size-sm);">
+                                {{ query.created_at|timesince }} ago
+                            </td>
+                            <td style="padding: var(--space-4); text-align: right;">
+                                <a href="{% url 'chatbot:verify_query' query.id %}" class="btn btn--sm {% if query.status == 'VERIFIED' or query.status == 'CORRECTED' %}btn--ghost{% else %}btn--primary{% endif %}">
+                                    {% if query.status == 'VERIFIED' or query.status == 'CORRECTED' %}View{% else %}Review{% endif %}
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding: var(--space-8) 0;">
+                <p class="empty-state-icon" style="font-size: 3rem;">🎉</p>
+                <h3 style="margin-bottom: var(--space-2);">Queue is empty!</h3>
+                <p class="text-muted">There are no queries requiring verification right now.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-bg:hover {
+        background-color: var(--color-bg);
+    }
+</style>
+{% endblock %}

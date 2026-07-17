@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Patient Clinical Portal — Get quick medical answers verified by qualified clinicians.">
+    <title>{% block title %}PCP{% endblock %} | Patient Clinical Portal</title>
+
+    {% load static %}
+
+    <!-- Google Fonts — Inter for clean, accessible typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS Design System -->
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Skip to content (accessibility) -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    {% if user.is_authenticated %}
+    <!-- Navigation -->
+    <nav class="navbar" role="navigation" aria-label="Main navigation">
+        <div class="container navbar-inner">
+            <!-- Logo -->
+            <a href="{% url 'dashboard:home' %}" class="navbar-brand">
+                <span class="navbar-logo">🏥</span>
+                <span class="navbar-title">PCP</span>
+            </a>
+
+            <!-- Mobile menu toggle -->
+            <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                <span class="navbar-toggle-icon"></span>
+            </button>
+
+            <!-- Nav links -->
+            <div class="navbar-menu" id="navbar-menu">
+                <ul class="navbar-nav">
+                    <li><a href="{% url 'dashboard:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Dashboard</a></li>
+
+                    {% if user_role == roles.PATIENT %}
+                    <li><a href="/chat/" class="nav-link">Ask a Question</a></li>
+                    {% endif %}
+
+                    {% if user_role == roles.CLINICIAN %}
+                    <li><a href="{% url 'chatbot:verification_queue' %}" class="nav-link">Verification Queue</a></li>
+                    <li><a href="{% url 'appointments:manage_availability' %}" class="nav-link">Manage Schedule</a></li>
+                    {% endif %}
+
+                    {% if user_role == roles.ADMIN %}
+                    <li><a href="{% url 'accounts:pending_clinicians' %}" class="nav-link">Pending Verifications</a></li>
+                    {% endif %}
+                </ul>
+
+                <!-- Right side: notifications + profile -->
+                <div class="navbar-actions">
+                    <!-- Notification bell -->
+                    <a href="{% url 'notifications:list' %}" class="nav-notification" id="notification-bell" aria-label="Notifications">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        {% if unread_notification_count > 0 %}
+                        <span class="notification-badge" id="notification-count">{{ unread_notification_count }}</span>
+                        {% endif %}
+                    </a>
+
+                    <!-- User menu -->
+                    <div class="nav-user-menu" id="user-menu">
+                        <button class="nav-user-btn" id="user-menu-btn" aria-expanded="false" aria-haspopup="true">
+                            <span class="nav-user-avatar">{{ user.first_name.0 }}{{ user.last_name.0 }}</span>
+                            <span class="nav-user-name">{{ user.first_name }}</span>
+                        </button>
+                        <div class="nav-dropdown" id="user-dropdown" role="menu">
+                            <a href="{% url 'accounts:profile' %}" class="dropdown-item" role="menuitem">My Profile</a>
+                            <a href="{% url 'accounts:profile_edit' %}" class="dropdown-item" role="menuitem">Edit Profile</a>
+                            <hr class="dropdown-divider">
+                            <a href="{% url 'accounts:logout' %}" class="dropdown-item dropdown-item--danger" role="menuitem">Log Out</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- Flash messages -->
+    {% if messages %}
+    <div class="messages-container" role="alert">
+        <div class="container">
+            {% for message in messages %}
+            <div class="alert alert--{{ message.tags }}" data-auto-dismiss>
+                <span class="alert-text">{{ message }}</span>
+                <button class="alert-close" aria-label="Dismiss">&times;</button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    {% if user.is_authenticated %}
+    <footer class="footer">
+        <div class="container">
+            <p class="footer-text">&copy; 2026 Patient Clinical Portal. All rights reserved.</p>
+            <p class="footer-disclaimer">This portal provides AI-assisted medical guidance. Always consult a qualified healthcare professional for medical decisions.</p>
+        </div>
+    </footer>
+    {% endif %}
+
+    <!-- Scripts -->
+    <script src="{% static 'js/main.js' %}"></script>
+    {% if user.is_authenticated %}
+    <script src="{% static 'js/notifications.js' %}"></script>
+    {% endif %}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In | Patient Clinical Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+</head>
+<body>
+    <div class="auth-layout">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">🏥</div>
+                <h1>Welcome Back</h1>
+                <p>Log in to the Patient Clinical Portal</p>
+            </div>
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert--{{ message.tags }}" data-auto-dismiss>
+                <span class="alert-text">{{ message }}</span>
+                <button class="alert-close" aria-label="Dismiss">&times;</button>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <form method="post" novalidate id="login-form">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="login-email" class="form-label">Email Address</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                    <div class="form-error">{{ form.username.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password" class="form-label">Password</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                    <div class="form-error">{{ form.password.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                {% if form.non_field_errors %}
+                <div class="alert alert--error">
+                    <span class="alert-text">{{ form.non_field_errors.0 }}</span>
+                </div>
+                {% endif %}
+
+                <button type="submit" class="btn btn--primary btn--block btn--lg" id="login-submit">
+                    Log In
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="{% url 'accounts:register_choice' %}">Create one</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>
+

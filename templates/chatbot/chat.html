@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Chat{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="chat-container" id="chat-container">
+    <!-- Chat Header -->
+    <div class="chat-header">
+        <div class="chat-header-left">
+            <div class="chat-header-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+            </div>
+            <div class="chat-header-info">
+                <h1 class="chat-header-title">Medical Assistant</h1>
+                <span class="chat-header-status">
+                    <span class="status-dot status-dot--online"></span>
+                    AI-Powered &bull; Clinician Verified
+                </span>
+            </div>
+        </div>
+        <div class="chat-header-actions">
+            <a href="{% url 'chatbot:history' %}" class="chat-btn chat-btn--ghost" title="Chat History">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span class="chat-btn-text">History</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Chat Messages Area -->
+    <div class="chat-messages" id="chat-messages">
+        <!-- Welcome Screen -->
+        <div class="chat-welcome" id="chat-welcome" {% if session.queries.exists %}style="display: none;"{% endif %}>
+            <div class="chat-welcome-icon">💬</div>
+            <h2>How can I help you today?</h2>
+            <p>Describe your symptoms, ask about medications, or request general health information.</p>
+            
+            <div class="chat-suggestions">
+                <button class="suggestion-chip" data-question="What are the symptoms of the flu?">
+                    What are the symptoms of the flu?
+                </button>
+                <button class="suggestion-chip" data-question="How can I improve my sleep quality?">
+                    How can I improve my sleep quality?
+                </button>
+                <button class="suggestion-chip" data-question="Is it normal to have a headache everyday?">
+                    Is it normal to have a headache everyday?
+                </button>
+                <button class="suggestion-chip" data-question="What should I eat for a healthy heart?">
+                    What should I eat for a healthy heart?
+                </button>
+            </div>
+        </div>
+
+        <!-- Render past messages if this is an existing session -->
+        {% for query in session.queries.all %}
+            <div class="message message--user">
+                <div class="message-avatar message-avatar--user">{{ user.first_name.0|default:"U" }}</div>
+                <div class="message-content">
+                    <div class="message-bubble message-bubble--user">
+                        <p>{{ query.question }}</p>
+                    </div>
+                    <div class="message-meta">
+                        <time>{{ query.created_at|time:"h:i A" }}</time>
+                    </div>
+                </div>
+            </div>
+
+            {% if query.bot_response %}
+            <div class="message message--bot">
+                <div class="message-avatar message-avatar--bot"></div>
+                <div class="message-content">
+                    <div class="message-bubble message-bubble--bot">
+                        {% if query.status == 'PENDING' or query.status == 'ASSIGNED' %}
+                        <div class="message-pending-badge">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            Pending Verification
+                        </div>
+                        {% endif %}
+                        <div class="markdown-body bot-message-text">{{ query.bot_response }}</div>
+                    </div>
+                    <div class="message-meta">
+                        <span class="urgency-tag urgency-tag--{{ query.urgency_level|lower }}">
+                            {{ query.get_urgency_level_display }}
+                        </span>
+                        {% if query.specialty %}
+                        <span class="specialty-tag">{{ query.specialty.name }}</span>
+                        {% endif %}
+                        <time>{{ query.created_at|time:"h:i A" }}</time>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+
+        <!-- Typing Indicator -->
+        <div class="typing-indicator" id="typing-indicator" style="display: none;">
+            <div class="message-avatar message-avatar--bot"></div>
+            <div class="message-bubble message-bubble--bot">
+                <div class="typing-dots">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Input Area -->
+    <div class="chat-input-area">
+        <div class="chat-input-container">
+            <textarea 
+                id="chat-input" 
+                class="chat-input" 
+                placeholder="Type your health question here..." 
+                rows="1"
+                aria-label="Message input"
+            ></textarea>
+            <div class="chat-input-actions">
+                <button class="chat-action-btn voice-btn" id="voice-btn" title="Voice input (click to speak)" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                        <line x1="12" y1="19" x2="12" y2="23"></line>
+                        <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                </button>
+                <button 
+                    id="send-btn" 
+                    class="chat-action-btn send-btn" 
+                    title="Send message"
+                    aria-label="Send message"
+                    type="button"
+                    disabled
+                >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <p class="chat-disclaimer">
+            AI responses are for informational purposes only. Always consult a healthcare professional.
+        </p>
+    </div>
+</div>
+
+<!-- CSRF and JS Config -->
+<div style="display: none;">{% csrf_token %}</div>
+<script>
+    window.CHAT_CONFIG = {
+        sessionId: JSON.parse("{{ session.pk|default:'null' }}"),
+        sendUrl: '{% url "chatbot:send_message" %}',
+        csrfToken: document.querySelector('[name=csrfmiddlewaretoken]').value
+    };
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="{% static 'js/chat.js' %}"></script>
+{% endblock %}

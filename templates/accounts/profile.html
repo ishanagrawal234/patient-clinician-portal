@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container mt-8" style="max-width: 800px;">
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>My Profile</h1>
+        <a href="{% url 'accounts:profile_edit' %}" class="btn btn--primary">Edit Profile</a>
+    </div>
+
+    <div class="card mb-6">
+        <div class="card-body">
+            <div style="display: flex; gap: var(--space-4); align-items: center; margin-bottom: var(--space-6);">
+                <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--color-primary-light); color: var(--color-primary-dark); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; flex-shrink: 0;">
+                    {{ user.first_name.0 }}{{ user.last_name.0 }}
+                </div>
+                <div>
+                    <h2 style="margin-bottom: var(--space-1);">{{ user.get_full_name }}</h2>
+                    <p class="text-muted" style="margin-bottom: 0;">{{ user.email }}</p>
+                    <span class="badge badge--neutral mt-2" style="font-size: var(--font-size-sm);">
+                        {{ user.get_role_display }}
+                    </span>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6);">
+                {% if user.is_patient %}
+                <div>
+                    <h3 style="font-size: var(--font-size-lg); border-bottom: 1px solid var(--color-divider); padding-bottom: var(--space-2); margin-bottom: var(--space-3);">Patient Information</h3>
+                    <div style="margin-bottom: var(--space-3);">
+                        <strong class="text-muted" style="display: block; font-size: var(--font-size-sm); margin-bottom: var(--space-1);">Date of Birth</strong>
+                        <span>{{ user.patient_profile.date_of_birth|date:"F j, Y" }}</span>
+                    </div>
+                    <div>
+                        <strong class="text-muted" style="display: block; font-size: var(--font-size-sm); margin-bottom: var(--space-1);">Medical History</strong>
+                        {% if user.patient_profile.medical_history %}
+                        <p style="white-space: pre-line; background: var(--color-bg); padding: var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border);">{{ user.patient_profile.medical_history }}</p>
+                        {% else %}
+                        <p class="text-muted italic">No medical history provided.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% elif user.is_clinician %}
+                <div>
+                    <h3 style="font-size: var(--font-size-lg); border-bottom: 1px solid var(--color-divider); padding-bottom: var(--space-2); margin-bottom: var(--space-3);">Clinician Information</h3>
+                    <div style="margin-bottom: var(--space-3);">
+                        <strong class="text-muted" style="display: block; font-size: var(--font-size-sm); margin-bottom: var(--space-1);">Verification Status</strong>
+                        <span class="badge {% if user.clinician_profile.verification_status == 'APPROVED' %}badge--success{% elif user.clinician_profile.verification_status == 'REJECTED' %}badge--danger{% else %}badge--warning{% endif %}">
+                            {{ user.clinician_profile.get_verification_status_display }}
+                        </span>
+                    </div>
+                    <div style="margin-bottom: var(--space-3);">
+                        <strong class="text-muted" style="display: block; font-size: var(--font-size-sm); margin-bottom: var(--space-1);">Experience</strong>
+                        <span>{{ user.clinician_profile.experience_years }} years</span>
+                    </div>
+                    <div style="margin-bottom: var(--space-3);">
+                        <strong class="text-muted" style="display: block; font-size: var(--font-size-sm); margin-bottom: var(--space-1);">Specialties</strong>
+                        <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+                            {% for spec in user.clinician_profile.specialties.all %}
+                            <span class="specialty-tag" style="background: var(--color-bg); border: 1px solid var(--color-border); font-size: 12px;">{{ spec.name }}</span>
+                            {% empty %}
+                            <span class="text-muted italic">None specified</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="font-size: var(--font-size-lg); border-bottom: 1px solid var(--color-divider); padding-bottom: var(--space-2); margin-bottom: var(--space-3);">Professional Bio</h3>
+                    {% if user.clinician_profile.bio %}
+                    <p style="white-space: pre-line;">{{ user.clinician_profile.bio }}</p>
+                    {% else %}
+                    <p class="text-muted italic">No professional bio provided.</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

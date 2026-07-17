@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Find a Clinician{% endblock %}
+
+{% block content %}
+<div class="container mt-8">
+    <div class="page-header">
+        <h1>Find a Clinician</h1>
+        <p class="text-muted">Browse our network of verified healthcare professionals and book an appointment.</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-6">
+        <div class="card-body">
+            <form method="get" action="{% url 'appointments:clinician_list' %}" class="flex" style="display: flex; gap: var(--space-4); align-items: flex-end; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 250px;">
+                    <label for="q" style="display: block; font-size: var(--font-size-sm); margin-bottom: var(--space-2); color: var(--color-text-secondary); font-weight: var(--font-weight-medium);">Search by Name</label>
+                    <input type="text" id="q" name="q" class="form-input" placeholder="Dr. Smith..." value="{{ search_q }}">
+                </div>
+                
+                <div style="flex: 1; min-width: 200px;">
+                    <label for="specialty" style="display: block; font-size: var(--font-size-sm); margin-bottom: var(--space-2); color: var(--color-text-secondary); font-weight: var(--font-weight-medium);">Filter by Specialty</label>
+                    <select id="specialty" name="specialty" class="form-input">
+                        <option value="">All Specialties</option>
+                        {% for specialty in specialties %}
+                        <option value="{{ specialty.id }}" {% if current_specialty == specialty.id|stringformat:"s" %}selected{% endif %}>
+                            {{ specialty.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn--primary" style="height: 44px; padding: 0 var(--space-6);">Filter</button>
+                <a href="{% url 'appointments:clinician_list' %}" class="btn btn--ghost" style="height: 44px; padding: 0 var(--space-4);">Clear</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Clinician List -->
+    {% if clinicians %}
+    <div class="card-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: var(--space-6);">
+        {% for clinician in clinicians %}
+        <div class="card card--hover">
+            <div class="card-body">
+                <div style="display: flex; gap: var(--space-4); align-items: flex-start; margin-bottom: var(--space-4);">
+                    <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--color-primary-light); color: var(--color-primary-dark); display: flex; align-items: center; justify-content: center; font-size: var(--font-size-xl); font-weight: bold; flex-shrink: 0;">
+                        {{ clinician.user.first_name.0 }}{{ clinician.user.last_name.0 }}
+                    </div>
+                    <div>
+                        <h3 style="margin-bottom: var(--space-1); font-size: var(--font-size-lg);">{{ clinician.display_name }}</h3>
+                        <div style="display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-2);">
+                            {% for spec in clinician.specialties.all %}
+                            <span class="specialty-tag" style="background: var(--color-bg); border: 1px solid var(--color-border); font-size: 11px;">
+                                {{ spec.name }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                        <p class="text-muted" style="font-size: var(--font-size-sm); margin-bottom: 0;">
+                            {{ clinician.experience_years }} years experience
+                        </p>
+                    </div>
+                </div>
+                
+                {% if clinician.bio %}
+                <p class="text-muted" style="font-size: var(--font-size-sm); margin-bottom: var(--space-4); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                    {{ clinician.bio }}
+                </p>
+                {% endif %}
+                
+                <div style="border-top: 1px solid var(--color-divider); padding-top: var(--space-4);">
+                    <a href="{% url 'appointments:book' clinician.id %}" class="btn btn--primary" style="width: 100%; justify-content: center;">
+                        Book Appointment
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p class="empty-state-icon">👨‍⚕️</p>
+        <p class="empty-state-text">No clinicians found matching your criteria.</p>
+        <a href="{% url 'appointments:clinician_list' %}" class="btn btn--ghost mt-4">Clear filters</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

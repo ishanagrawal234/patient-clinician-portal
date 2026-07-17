@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Register as a Clinician{% endblock %}
+
+{% block content %}
+<div class="container mt-8" style="max-width: 600px;">
+    <div style="text-align: center; margin-bottom: var(--space-8);">
+        <h1 style="font-size: 2.5rem; margin-bottom: var(--space-2);">Clinician Registration</h1>
+        <p class="text-muted">Join our network of verified healthcare professionals.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                <div class="alert alert--danger mb-4">
+                    {% for error in form.non_field_errors %}
+                    <p style="margin: 0;">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);" class="mb-4">
+                    <div class="form-group">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label">First Name</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                        <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ form.first_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label">Last Name</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                        <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ form.last_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label for="{{ form.email.id_for_label }}" class="form-label">Email Address</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                    <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ form.email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="form-group mb-4">
+                    <label for="{{ form.password1.id_for_label }}" class="form-label">Password</label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}
+                    <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ form.password1.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="form-group mb-6">
+                    <label for="{{ form.password2.id_for_label }}" class="form-label">Confirm Password</label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                    <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ form.password2.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="form-group mb-4">
+                    <label for="{{ form.specialties.id_for_label }}" class="form-label">Specialties</label>
+                    {{ form.specialties }}
+                    <p class="text-muted mt-1" style="font-size: var(--font-size-sm);">Hold Ctrl (or Cmd) to select multiple.</p>
+                    {% if form.specialties.errors %}
+                    <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ form.specialties.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="form-group mb-6">
+                    <label for="{{ form.verification_document.id_for_label }}" class="form-label">Verification Document (Medical License)</label>
+                    {{ form.verification_document }}
+                    <p class="text-muted mt-1" style="font-size: var(--font-size-sm);">Please upload a valid medical license or certification document. Must be a PDF or image file.</p>
+                    {% if form.verification_document.errors %}
+                    <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ form.verification_document.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn--primary" style="width: 100%; justify-content: center; height: 48px; font-size: var(--font-size-lg);">
+                    Submit Registration for Review
+                </button>
+            </form>
+            
+            <div style="text-align: center; margin-top: var(--space-6);">
+                <p class="text-muted">Already have an account? <a href="{% url 'accounts:login' %}" style="color: var(--color-primary); text-decoration: none; font-weight: var(--font-weight-medium);">Log In</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

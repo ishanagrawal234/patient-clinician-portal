@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Pending Clinician Verifications{% endblock %}
+
+{% block content %}
+<div class="container mt-8">
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+            <h1>Pending Verifications</h1>
+            <p class="text-muted">Review and verify new clinician registrations.</p>
+        </div>
+        <a href="{% url 'dashboard:home' %}" class="btn btn--ghost">Back to Dashboard</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body" style="padding: 0;">
+            {% if pending_clinicians %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; text-align: left; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--color-border); background: var(--color-bg);">
+                            <th style="padding: var(--space-3) var(--space-4); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary);">Name</th>
+                            <th style="padding: var(--space-3) var(--space-4); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary);">Email</th>
+                            <th style="padding: var(--space-3) var(--space-4); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary);">Specialties</th>
+                            <th style="padding: var(--space-3) var(--space-4); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary);">Registered</th>
+                            <th style="padding: var(--space-3) var(--space-4); text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for clinician in pending_clinicians %}
+                        <tr style="border-bottom: 1px solid var(--color-divider);">
+                            <td style="padding: var(--space-4);">
+                                <div style="display: flex; align-items: center; gap: var(--space-3);">
+                                    <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--color-primary-light); color: var(--color-primary-dark); display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;">
+                                        {{ clinician.user.first_name.0 }}{{ clinician.user.last_name.0 }}
+                                    </div>
+                                    <strong style="color: var(--color-text);">{{ clinician.display_name }}</strong>
+                                </div>
+                            </td>
+                            <td style="padding: var(--space-4); color: var(--color-text-secondary);">
+                                {{ clinician.user.email }}
+                            </td>
+                            <td style="padding: var(--space-4);">
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                                    {% for spec in clinician.specialties.all|slice:":2" %}
+                                    <span class="specialty-tag" style="background: var(--color-bg); border: 1px solid var(--color-border); font-size: 11px; padding: 2px 6px;">{{ spec.name }}</span>
+                                    {% endfor %}
+                                    {% if clinician.specialties.count > 2 %}
+                                    <span class="specialty-tag" style="background: var(--color-bg); border: 1px solid var(--color-border); font-size: 11px; padding: 2px 6px;">+{{ clinician.specialties.count|add:"-2" }}</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td style="padding: var(--space-4); color: var(--color-text-secondary); font-size: var(--font-size-sm);">
+                                {{ clinician.user.date_joined|date:"M d, Y" }}
+                            </td>
+                            <td style="padding: var(--space-4); text-align: right;">
+                                <a href="{% url 'accounts:verify_clinician' clinician.id %}" class="btn btn--sm btn--primary">Review</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding: var(--space-8) 0;">
+                <p class="empty-state-icon" style="font-size: 3rem;">✅</p>
+                <h3 style="margin-bottom: var(--space-2);">All caught up!</h3>
+                <p class="text-muted">There are no pending clinician verifications at this time.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

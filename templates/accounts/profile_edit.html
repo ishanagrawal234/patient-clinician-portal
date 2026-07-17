@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="container mt-8" style="max-width: 600px;">
+    <div class="page-header">
+        <a href="{% url 'accounts:profile' %}" class="btn btn--ghost btn--sm mb-4">
+            ← Back to Profile
+        </a>
+        <h1>Edit Profile</h1>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                <div class="alert alert--danger mb-4">
+                    {% for error in form.non_field_errors %}
+                    <p style="margin: 0;">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Basic User Fields -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);" class="mb-4">
+                    <div class="form-group">
+                        <label for="{{ user_form.first_name.id_for_label }}" class="form-label">First Name</label>
+                        {{ user_form.first_name }}
+                        {% if user_form.first_name.errors %}
+                        <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ user_form.first_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ user_form.last_name.id_for_label }}" class="form-label">Last Name</label>
+                        {{ user_form.last_name }}
+                        {% if user_form.last_name.errors %}
+                        <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ user_form.last_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Profile Specific Fields -->
+                {% if user.is_patient %}
+                <div class="form-group mb-4">
+                    <label for="{{ profile_form.date_of_birth.id_for_label }}" class="form-label">Date of Birth</label>
+                    {{ profile_form.date_of_birth }}
+                    {% if profile_form.date_of_birth.errors %}
+                    <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ profile_form.date_of_birth.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div class="form-group mb-6">
+                    <label for="{{ profile_form.medical_history.id_for_label }}" class="form-label">Medical History</label>
+                    {{ profile_form.medical_history }}
+                    {% if profile_form.medical_history.errors %}
+                    <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ profile_form.medical_history.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                {% elif user.is_clinician %}
+                <div class="form-group mb-4">
+                    <label for="{{ profile_form.experience_years.id_for_label }}" class="form-label">Years of Experience</label>
+                    {{ profile_form.experience_years }}
+                    {% if profile_form.experience_years.errors %}
+                    <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ profile_form.experience_years.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div class="form-group mb-4">
+                    <label for="{{ profile_form.specialties.id_for_label }}" class="form-label">Specialties</label>
+                    {{ profile_form.specialties }}
+                    <p class="text-muted mt-1" style="font-size: var(--font-size-sm);">Hold Ctrl (or Cmd) to select multiple.</p>
+                    {% if profile_form.specialties.errors %}
+                    <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ profile_form.specialties.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div class="form-group mb-6">
+                    <label for="{{ profile_form.bio.id_for_label }}" class="form-label">Professional Bio</label>
+                    {{ profile_form.bio }}
+                    {% if profile_form.bio.errors %}
+                    <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ profile_form.bio.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <div style="display: flex; gap: var(--space-4); justify-content: flex-end;">
+                    <a href="{% url 'accounts:profile' %}" class="btn btn--ghost">Cancel</a>
+                    <button type="submit" class="btn btn--primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

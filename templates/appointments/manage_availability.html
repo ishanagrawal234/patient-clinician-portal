@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Schedule{% endblock %}
+
+{% block content %}
+<div class="container mt-8" style="max-width: 900px;">
+    <div class="page-header" style="margin-bottom: var(--space-6);">
+        <h1 style="font-size: 2.2rem;">Manage Availability</h1>
+        <p class="text-muted">Set your weekly schedule so patients can book appointments with you.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-6); align-items: start;">
+        
+        <!-- Add New Slot Form -->
+        <div class="card shadow-md sticky" style="top: 2rem;">
+            <div class="card-body">
+                <h3 style="margin-top: 0; margin-bottom: var(--space-4);">Add Time Slot</h3>
+                <form method="post" action="{% url 'appointments:manage_availability' %}">
+                    {% csrf_token %}
+                    
+                    <div class="form-group mb-4">
+                        <label for="{{ form.day_of_week.id_for_label }}" class="form-label">Day of Week</label>
+                        {{ form.day_of_week }}
+                        {% if form.day_of_week.errors %}
+                            <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ form.day_of_week.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group mb-4">
+                        <label for="{{ form.start_time.id_for_label }}" class="form-label">Start Time</label>
+                        {{ form.start_time }}
+                        {% if form.start_time.errors %}
+                            <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ form.start_time.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group mb-6">
+                        <label for="{{ form.end_time.id_for_label }}" class="form-label">End Time</label>
+                        {{ form.end_time }}
+                        {% if form.end_time.errors %}
+                            <p class="text-danger mt-1" style="font-size: var(--font-size-sm);">{{ form.end_time.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert--danger mb-4">
+                            {% for error in form.non_field_errors %}
+                            <p style="margin: 0;">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <button type="submit" class="btn btn--primary" style="width: 100%;">
+                        Add Slot
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Current Slots List -->
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 style="margin-top: 0; margin-bottom: var(--space-4);">Weekly Schedule</h3>
+                
+                {% if slots %}
+                    <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+                    {% for slot in slots %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-4); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md);">
+                            <div>
+                                <strong style="display: inline-block; width: 100px; color: var(--color-text-secondary);">
+                                    {{ slot.get_day_of_week_display }}
+                                </strong>
+                                <span style="color: var(--color-text);">
+                                    {{ slot.start_time|time:"g:i A" }} - {{ slot.end_time|time:"g:i A" }}
+                                </span>
+                            </div>
+                            
+                            <form method="post" action="{% url 'appointments:delete_availability' slot.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn--sm btn--danger" onclick="return confirm('Remove this time slot?');" style="padding: 4px 8px;" aria-label="Delete slot">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state" style="padding: var(--space-8) 0; border: 1px dashed var(--color-border); border-radius: var(--radius-lg);">
+                        <p class="empty-state-icon" style="font-size: 2.5rem; color: var(--color-text-muted);">📅</p>
+                        <h4 style="margin-bottom: var(--space-2);">No Availability Set</h4>
+                        <p class="text-muted text-center" style="max-width: 250px; margin: 0 auto;">You have not added any time slots yet. Patients cannot book appointments with you.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<style>
+    .sticky {
+        position: sticky;
+    }
+    
+    @media (max-width: 768px) {
+        div[style*="grid-template-columns: 1fr 2fr"] {
+            grid-template-columns: 1fr !important;
+        }
+        .sticky {
+            position: static;
+        }
+    }
+</style>
+{% endblock %}

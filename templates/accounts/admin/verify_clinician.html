@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Clinician: {{ profile.display_name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-8" style="max-width: 800px;">
+    <div class="page-header">
+        <a href="{% url 'accounts:pending_clinicians' %}" class="btn btn--ghost btn--sm mb-4">
+            ← Back to Pending List
+        </a>
+        <h1>Review Clinician Application</h1>
+    </div>
+
+    <div class="card mb-6">
+        <div class="card-body">
+            <div style="display: flex; gap: var(--space-4); align-items: flex-start; margin-bottom: var(--space-6);">
+                <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--color-primary-light); color: var(--color-primary-dark); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; flex-shrink: 0;">
+                    {{ profile.user.first_name.0 }}{{ profile.user.last_name.0 }}
+                </div>
+                <div style="flex: 1;">
+                    <h2 style="margin-bottom: var(--space-1);">{{ profile.display_name }}</h2>
+                    <p class="text-muted" style="margin-bottom: var(--space-2);">{{ profile.user.email }}</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+                        {% for spec in profile.specialties.all %}
+                        <span class="specialty-tag" style="background: var(--color-bg); border: 1px solid var(--color-border); font-size: 12px;">{{ spec.name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div>
+                    <span class="badge badge--warning">Pending Verification</span>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6);">
+                <div>
+                    <h3 style="font-size: var(--font-size-lg); border-bottom: 1px solid var(--color-divider); padding-bottom: var(--space-2); margin-bottom: var(--space-3);">Professional Info</h3>
+                    <div style="margin-bottom: var(--space-3);">
+                        <strong class="text-muted" style="display: block; font-size: var(--font-size-sm); margin-bottom: var(--space-1);">Experience</strong>
+                        <span>{{ profile.experience_years }} years</span>
+                    </div>
+                    <div>
+                        <strong class="text-muted" style="display: block; font-size: var(--font-size-sm); margin-bottom: var(--space-1);">Bio</strong>
+                        <p style="white-space: pre-line; font-size: var(--font-size-sm);">{{ profile.bio|default:"No bio provided." }}</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 style="font-size: var(--font-size-lg); border-bottom: 1px solid var(--color-divider); padding-bottom: var(--space-2); margin-bottom: var(--space-3);">Verification Documents</h3>
+                    {% if documents %}
+                        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-3);">
+                        {% for doc in documents %}
+                            <li style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong style="display: block; font-size: var(--font-size-sm);">{{ doc.document_type|title }}</strong>
+                                    <span class="text-muted" style="font-size: 11px;">Uploaded: {{ doc.uploaded_at|date:"M d, Y" }}</span>
+                                </div>
+                                <a href="{{ doc.file.url }}" target="_blank" class="btn btn--sm btn--ghost">View File ↗</a>
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="alert alert--warning" style="font-size: var(--font-size-sm);">
+                            No verification documents were uploaded.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header" style="background: var(--color-bg);">
+            <h3 style="margin: 0;">Verification Decision</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group mb-4">
+                    <label for="notes" class="form-label">Admin Notes (Required if rejecting, visible to clinician)</label>
+                    <textarea name="notes" id="notes" class="form-input form-textarea" rows="3" placeholder="Enter reason for rejection or approval notes..."></textarea>
+                </div>
+                
+                <div style="display: flex; gap: var(--space-4);">
+                    <button type="submit" name="action" value="approve" class="btn btn--success" style="flex: 1; justify-content: center;">
+                        ✓ Approve Application
+                    </button>
+                    <button type="submit" name="action" value="reject" class="btn btn--danger" style="flex: 1; justify-content: center;">
+                        ✗ Reject Application
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

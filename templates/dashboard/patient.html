@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Welcome, {{ user.first_name }}! 👋</h1>
+        <p>Here's an overview of your activity on the Patient Clinical Portal.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid mb-8">
+        <div class="card stat-card">
+            <div class="stat-number">{{ pending_count }}</div>
+            <div class="stat-label">Pending Queries</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-number">{{ verified_count }}</div>
+            <div class="stat-label">Verified Answers</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-number">{{ upcoming_appointments|length }}</div>
+            <div class="stat-label">Upcoming Appointments</div>
+        </div>
+    </div>
+
+    <div class="grid grid--2">
+        <!-- Recent Queries -->
+        <div class="card">
+            <div class="card-header">
+                <h3>Recent Queries</h3>
+                <a href="{% url 'chatbot:history' %}" class="btn btn--sm btn--ghost">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_queries %}
+                    {% for query in recent_queries %}
+                    <div style="padding: var(--space-3) 0; border-bottom: 1px solid var(--color-divider);">
+                        <p style="margin-bottom: var(--space-1); color: var(--color-text);">
+                            {{ query.question|truncatewords:15 }}
+                        </p>
+                        <div style="display: flex; align-items: center; gap: var(--space-2);">
+                            {% if query.status == 'VERIFIED' or query.status == 'CORRECTED' %}
+                            <span class="badge badge--verified">✅ Verified</span>
+                            {% elif query.status == 'PENDING' or query.status == 'ASSIGNED' %}
+                            <span class="badge badge--pending">⏳ Pending</span>
+                            {% else %}
+                            <span class="badge badge--neutral">{{ query.get_status_display }}</span>
+                            {% endif %}
+                            <small class="text-muted">{{ query.created_at|timesince }} ago</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💬</div>
+                        <h3>No queries yet</h3>
+                        <p>Ask your first medical question to get started!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Upcoming Appointments -->
+        <div class="card">
+            <div class="card-header">
+                <h3>Upcoming Appointments</h3>
+                <a href="{% url 'appointments:list' %}" class="btn btn--sm btn--ghost">View All</a>
+            </div>
+            <div class="card-body">
+                {% if upcoming_appointments %}
+                    {% for apt in upcoming_appointments %}
+                    <div style="padding: var(--space-3) 0; border-bottom: 1px solid var(--color-divider);">
+                        <p style="margin-bottom: var(--space-1); color: var(--color-text); font-weight: var(--font-weight-semibold);">
+                            {{ apt.clinician.display_name }}
+                        </p>
+                        <div style="display: flex; align-items: center; gap: var(--space-2);">
+                            <span class="badge badge--{{ apt.status|lower }}">{{ apt.get_status_display }}</span>
+                            <small class="text-muted">{{ apt.scheduled_date }} at {{ apt.scheduled_time }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <h3>No appointments</h3>
+                        <p>Search for a clinician to book an appointment.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

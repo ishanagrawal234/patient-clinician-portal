@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | Patient Clinical Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+</head>
+<body>
+    <div class="auth-layout">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">🏥</div>
+                <h1>Create an Account</h1>
+                <p>Choose how you'd like to join the portal</p>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: var(--space-4);">
+                <a href="{% url 'accounts:register_patient' %}" class="btn btn--primary btn--block btn--lg" id="register-patient-btn">
+                    👤 I'm a Patient
+                </a>
+                <p class="text-center text-muted" style="font-size: var(--font-size-sm); margin-bottom: 0;">
+                    Get quick medical answers and book appointments
+                </p>
+
+                <div class="divider--text">or</div>
+
+                <a href="{% url 'accounts:register_clinician' %}" class="btn btn--outline btn--block btn--lg" id="register-clinician-btn">
+                    👨‍⚕️ I'm a Clinician
+                </a>
+                <p class="text-center text-muted" style="font-size: var(--font-size-sm); margin-bottom: 0;">
+                    Verify patient queries and manage appointments
+                </p>
+            </div>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>
+

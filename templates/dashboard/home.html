@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="container" style="text-align: center; padding-top: var(--space-12); padding-bottom: var(--space-12);">
+    <!-- Hero Section -->
+    <div style="max-width: 800px; margin: 0 auto;">
+        <h1 style="font-size: 3.5rem; line-height: 1.1; margin-bottom: var(--space-4); letter-spacing: -0.02em;">
+            AI-Assisted Healthcare, <br>
+            <span style="color: var(--color-primary);">Verified by Professionals.</span>
+        </h1>
+        <p style="font-size: 1.25rem; color: var(--color-text-secondary); margin-bottom: var(--space-8); line-height: 1.6;">
+            Get immediate, reliable medical answers from our advanced AI, backed by a network of verified human clinicians.
+        </p>
+        
+        {% if not user.is_authenticated %}
+        <div style="display: flex; gap: var(--space-4); justify-content: center; margin-bottom: var(--space-12);">
+            <a href="{% url 'accounts:register' %}" class="btn btn--primary" style="font-size: var(--font-size-lg); padding: var(--space-3) var(--space-6);">Get Started</a>
+            <a href="{% url 'accounts:login' %}" class="btn btn--ghost" style="font-size: var(--font-size-lg); padding: var(--space-3) var(--space-6);">Log In</a>
+        </div>
+        {% else %}
+            {% if user.is_patient %}
+            <div style="display: flex; gap: var(--space-4); justify-content: center; margin-bottom: var(--space-12);">
+                <a href="/chat/" class="btn btn--primary" style="font-size: var(--font-size-lg); padding: var(--space-3) var(--space-6);">Ask a Question</a>
+                <a href="{% url 'appointments:clinician_list' %}" class="btn btn--ghost" style="font-size: var(--font-size-lg); padding: var(--space-3) var(--space-6);">Find a Clinician</a>
+            </div>
+            {% elif user.is_clinician %}
+            <div style="display: flex; gap: var(--space-4); justify-content: center; margin-bottom: var(--space-12);">
+                <a href="{% url 'chatbot:verification_queue' %}" class="btn btn--primary" style="font-size: var(--font-size-lg); padding: var(--space-3) var(--space-6);">Go to Queue</a>
+                <a href="{% url 'appointments:list' %}" class="btn btn--ghost" style="font-size: var(--font-size-lg); padding: var(--space-3) var(--space-6);">My Appointments</a>
+            </div>
+            {% elif user.is_staff or user.is_superuser %}
+            <div style="display: flex; gap: var(--space-4); justify-content: center; margin-bottom: var(--space-12);">
+                <a href="{% url 'dashboard:home' %}" class="btn btn--primary" style="font-size: var(--font-size-lg); padding: var(--space-3) var(--space-6);">Admin Dashboard</a>
+            </div>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <!-- Features Section -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-6); text-align: left; margin-top: var(--space-8);">
+        <div class="card">
+            <div class="card-body">
+                <div style="font-size: 2.5rem; margin-bottom: var(--space-3);">🤖</div>
+                <h3 style="margin-bottom: var(--space-2);">Instant AI Answers</h3>
+                <p class="text-muted" style="margin-bottom: 0; line-height: 1.5;">Ask your health questions and receive immediate, context-aware responses powered by advanced medical AI models.</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <div style="font-size: 2.5rem; margin-bottom: var(--space-3);">👨‍⚕️</div>
+                <h3 style="margin-bottom: var(--space-2);">Clinician Verification</h3>
+                <p class="text-muted" style="margin-bottom: 0; line-height: 1.5;">All AI responses are flagged for human review. Our network of verified clinicians ensures accuracy and safety.</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <div style="font-size: 2.5rem; margin-bottom: var(--space-3);">📅</div>
+                <h3 style="margin-bottom: var(--space-2);">Seamless Booking</h3>
+                <p class="text-muted" style="margin-bottom: 0; line-height: 1.5;">Easily book follow-up appointments with the specialists who verified your answers for continuous care.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

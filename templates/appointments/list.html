@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Appointments{% endblock %}
+
+{% block content %}
+<div class="container mt-8">
+    <div class="page-header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>My Appointments</h1>
+                <p class="text-muted">Manage your upcoming and past medical visits.</p>
+            </div>
+            {% if user.is_patient %}
+            <a href="{% url 'appointments:clinician_list' %}" class="btn btn--primary">
+                + Book Appointment
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Upcoming Appointments -->
+    <section class="mb-10">
+        <h2>Upcoming Appointments</h2>
+        {% if upcoming_appointments %}
+        <div class="card-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-4);">
+            {% for appt in upcoming_appointments %}
+            <a href="{% url 'appointments:detail' appt.pk %}" class="card card--hover" style="display: block; text-decoration: none; color: inherit;">
+                <div class="card-body">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-3);">
+                        <div>
+                            <p style="font-weight: var(--font-weight-bold); font-size: var(--font-size-lg); margin-bottom: var(--space-1); color: var(--color-primary-dark);">
+                                {{ appt.scheduled_date|date:"M d, Y" }}
+                            </p>
+                            <p class="text-muted" style="margin-bottom: 0;">
+                                🕒 {{ appt.scheduled_time|time:"g:i A" }}
+                            </p>
+                        </div>
+                        {% if appt.status == 'ACCEPTED' %}
+                        <span class="badge badge--success">Confirmed</span>
+                        {% else %}
+                        <span class="badge badge--warning">Requested</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div style="border-top: 1px solid var(--color-divider); padding-top: var(--space-3);">
+                        <p style="margin-bottom: 0; font-weight: var(--font-weight-medium);">
+                            {% if user.is_patient %}
+                            With: {{ appt.clinician.display_name }}
+                            {% else %}
+                            Patient: {{ appt.patient.user.get_full_name }}
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding: var(--space-6) 0;">
+            <p class="empty-state-icon" style="font-size: 2rem;">📅</p>
+            <p class="empty-state-text">No upcoming appointments.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Past/Other Appointments -->
+    <section>
+        <h2>Past Appointments</h2>
+        {% if past_appointments %}
+        <div class="card">
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; text-align: left; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--color-border);">
+                            <th style="padding: var(--space-3); color: var(--color-text-secondary); font-weight: var(--font-weight-semibold);">Date & Time</th>
+                            <th style="padding: var(--space-3); color: var(--color-text-secondary); font-weight: var(--font-weight-semibold);">
+                                {% if user.is_patient %}Clinician{% else %}Patient{% endif %}
+                            </th>
+                            <th style="padding: var(--space-3); color: var(--color-text-secondary); font-weight: var(--font-weight-semibold);">Status</th>
+                            <th style="padding: var(--space-3); text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in past_appointments %}
+                        <tr style="border-bottom: 1px solid var(--color-border);">
+                            <td style="padding: var(--space-3);">
+                                <strong>{{ appt.scheduled_date|date:"M d, Y" }}</strong><br>
+                                <span class="text-muted" style="font-size: var(--font-size-sm);">{{ appt.scheduled_time|time:"g:i A" }}</span>
+                            </td>
+                            <td style="padding: var(--space-3);">
+                                {% if user.is_patient %}
+                                {{ appt.clinician.display_name }}
+                                {% else %}
+                                {{ appt.patient.user.get_full_name }}
+                                {% endif %}
+                            </td>
+                            <td style="padding: var(--space-3);">
+                                {% if appt.status == 'COMPLETED' %}
+                                <span class="badge badge--success" style="font-size: 11px;">Completed</span>
+                                {% elif appt.status == 'DECLINED' or appt.status == 'CANCELLED' or appt.status == 'NO_SHOW' %}
+                                <span class="badge" style="background: var(--color-danger-light); color: var(--color-danger-dark); font-size: 11px;">{{ appt.get_status_display }}</span>
+                                {% else %}
+                                <span class="badge" style="font-size: 11px;">{{ appt.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: var(--space-3); text-align: right;">
+                                <a href="{% url 'appointments:detail' appt.pk %}" class="btn btn--ghost btn--sm">View</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-muted">No past appointments.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-8">
+    <div class="page-header">
+        <h1>Admin Dashboard</h1>
+        <p class="text-muted">Overview of platform metrics and pending verifications.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid mb-8">
+        <div class="card stat-card">
+            <div class="stat-number" style="color: var(--color-warning);">{{ pending_clinicians_count }}</div>
+            <div class="stat-label">Pending Clinician Approvals</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-number">{{ total_patients }}</div>
+            <div class="stat-label">Total Patients</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-number">{{ total_clinicians }}</div>
+            <div class="stat-label">Verified Clinicians</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-number">{{ total_queries }}</div>
+            <div class="stat-label">Total Platform Queries</div>
+        </div>
+    </div>
+
+    <div class="grid grid--2">
+        <!-- Pending Verifications -->
+        <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0;">Pending Clinician Registrations</h3>
+                <a href="{% url 'accounts:pending_clinicians' %}" class="btn btn--sm btn--ghost">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_pending_clinicians %}
+                    <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-3);">
+                    {% for clinician in recent_pending_clinicians %}
+                        <li style="display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-divider);">
+                            <div>
+                                <strong style="display: block; color: var(--color-text);">{{ clinician.display_name }}</strong>
+                                <span class="text-muted" style="font-size: var(--font-size-sm);">Registered {{ clinician.user.date_joined|timesince }} ago</span>
+                            </div>
+                            <a href="{% url 'accounts:verify_clinician' clinician.id %}" class="btn btn--sm btn--primary">Review</a>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✅</div>
+                        <p class="empty-state-text">No pending verifications.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Platform Activity -->
+        <div class="card">
+            <div class="card-header">
+                <h3 style="margin: 0;">System Status</h3>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4">Platform is running smoothly.</p>
+                <div style="background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-2);">
+                        <span style="font-weight: var(--font-weight-medium);">Active Chat Queries:</span>
+                        <span style="font-weight: bold;">{{ active_queries_count|default:"0" }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-2);">
+                        <span style="font-weight: var(--font-weight-medium);">Active Appointments:</span>
+                        <span style="font-weight: bold;">{{ active_appointments_count|default:"0" }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="font-weight: var(--font-weight-medium);">AI System Status:</span>
+                        <span class="badge badge--success">Online</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

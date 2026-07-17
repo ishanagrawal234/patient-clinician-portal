@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Appointment Details{% endblock %}
+
+{% block content %}
+<div class="container mt-8" style="max-width: 800px;">
+    <div class="page-header">
+        <a href="{% url 'appointments:list' %}" class="btn btn--ghost btn--sm mb-4">
+            ← Back to Appointments
+        </a>
+        <h1>Appointment Details</h1>
+    </div>
+
+    <div class="card mb-6">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="margin: 0;">Status</h3>
+            <span class="badge 
+                {% if appointment.status == 'ACCEPTED' or appointment.status == 'COMPLETED' %}badge--success
+                {% elif appointment.status == 'REQUESTED' %}badge--warning
+                {% else %}badge--danger{% endif %}" style="font-size: var(--font-size-sm);">
+                {{ appointment.get_status_display }}
+            </span>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
+                <div>
+                    <p class="text-muted" style="font-size: var(--font-size-sm); margin-bottom: var(--space-1);">Date & Time</p>
+                    <p style="font-weight: var(--font-weight-bold); font-size: var(--font-size-lg); margin-bottom: 0;">
+                        {{ appointment.scheduled_date|date:"M d, Y" }}
+                    </p>
+                    <p style="font-size: var(--font-size-base); margin-bottom: 0;">
+                        {{ appointment.scheduled_time|time:"g:i A" }}
+                    </p>
+                </div>
+                
+                <div>
+                    <p class="text-muted" style="font-size: var(--font-size-sm); margin-bottom: var(--space-1);">
+                        {% if is_patient %}Clinician{% else %}Patient{% endif %}
+                    </p>
+                    {% if is_patient %}
+                    <p style="font-weight: var(--font-weight-medium); margin-bottom: 0;">{{ appointment.clinician.display_name }}</p>
+                    {% else %}
+                    <p style="font-weight: var(--font-weight-medium); margin-bottom: 0;">{{ appointment.patient.user.get_full_name }}</p>
+                    <p class="text-muted" style="font-size: var(--font-size-sm); margin-bottom: 0;">DOB: {{ appointment.patient.date_of_birth|date:"M d, Y" }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if appointment.status == 'DECLINED' and appointment.decline_reason %}
+            <div class="mt-4" style="background: var(--color-danger-light); padding: var(--space-3); border-radius: var(--radius-md);">
+                <p style="margin: 0; color: var(--color-danger-dark);"><strong>Reason for decline:</strong> {{ appointment.decline_reason }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card mb-6">
+        <div class="card-header">
+            <h3>Notes</h3>
+        </div>
+        <div class="card-body">
+            <div class="mb-4">
+                <p class="text-muted" style="font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); margin-bottom: var(--space-1);">Patient Reason for Visit</p>
+                {% if appointment.patient_notes %}
+                <p style="background: var(--color-bg); padding: var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border);">{{ appointment.patient_notes }}</p>
+                {% else %}
+                <p class="text-muted italic">No notes provided by patient.</p>
+                {% endif %}
+            </div>
+            
+            {% if appointment.clinician_notes %}
+            <div>
+                <p class="text-muted" style="font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); margin-bottom: var(--space-1);">Clinician Post-Visit Notes</p>
+                <p style="background: var(--color-primary-lighter); padding: var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-primary-light);">{{ appointment.clinician_notes }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Clinician Actions -->
+    {% if is_clinician %}
+    <div class="card">
+        <div class="card-header">
+            <h3>Manage Appointment</h3>
+        </div>
+        <div class="card-body">
+            {% if appointment.status == 'REQUESTED' %}
+            <div style="display: flex; gap: var(--space-4);">
+                <form method="post" style="flex: 1;">
+                    {% csrf_token %}
+                    <button type="submit" name="action" value="accept" class="btn btn--success" style="width: 100%; justify-content: center;">
+                        ✓ Accept Request
+                    </button>
+                </form>
+                
+                <div style="flex: 1;">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div style="display: flex; gap: var(--space-2);">
+                            <input type="text" name="decline_reason" class="form-input" placeholder="Reason (optional)" style="flex: 1;">
+                            <button type="submit" name="action" value="decline" class="btn btn--danger">
+                                ✗ Decline
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            {% elif appointment.status == 'ACCEPTED' %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group mb-4">
+                    <label for="clinician_notes" class="form-label" style="font-weight: var(--font-weight-medium);">Post-Visit Notes</label>
+                    <textarea name="clinician_notes" id="clinician_notes" class="form-input form-textarea" rows="3" placeholder="Enter notes after the visit..."></textarea>
+                </div>
+                <button type="submit" name="action" value="complete" class="btn btn--primary">
+                    Mark as Completed
+                </button>
+            </form>
+            {% else %}
+            <p class="text-muted italic">No further actions available for this appointment status.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

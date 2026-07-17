@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Account Verification Pending{% endblock %}
+
+{% block content %}
+<div class="container mt-8" style="max-width: 600px; text-align: center;">
+    <div style="font-size: 4rem; margin-bottom: var(--space-4);">⏳</div>
+    
+    <h1 style="margin-bottom: var(--space-4);">Verification Pending</h1>
+    
+    <div class="card mb-6" style="text-align: left;">
+        <div class="card-body">
+            <h3 style="margin-bottom: var(--space-2);">Thank you for registering!</h3>
+            <p style="margin-bottom: var(--space-4); color: var(--color-text-secondary); line-height: 1.6;">
+                Your clinician account is currently under review by our administrative team. We verify all healthcare professionals before granting full access to ensure the highest quality of care and information on our platform.
+            </p>
+            <p style="margin-bottom: 0; color: var(--color-text-secondary); line-height: 1.6;">
+                This process usually takes 1-2 business days. We will send an email to <strong>{{ user.email }}</strong> once your account has been approved.
+            </p>
+        </div>
+    </div>
+    
+    <div style="display: flex; gap: var(--space-4); justify-content: center;">
+        <a href="{% url 'dashboard:home' %}" class="btn btn--primary">Return to Home</a>
+        <a href="{% url 'accounts:logout' %}" class="btn btn--ghost">Log Out</a>
+    </div>
+</div>
+{% endblock %}

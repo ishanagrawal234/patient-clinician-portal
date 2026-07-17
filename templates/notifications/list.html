@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="container mt-8" style="max-width: 800px;">
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+            <h1>Notifications</h1>
+            <p class="text-muted">Stay updated on your queries and appointments.</p>
+        </div>
+        {% if notifications %}
+        <form method="post" action="{% url 'notifications:mark_all_read' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--sm btn--ghost">Mark all as read</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-body" style="padding: 0;">
+            {% if notifications %}
+                <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column;">
+                {% for notification in notifications %}
+                    <li class="{% if not notification.is_read %}unread-notification{% endif %}" style="padding: var(--space-4); border-bottom: 1px solid var(--color-divider); display: flex; gap: var(--space-4); transition: background 0.2s ease;">
+                        <div style="font-size: 1.5rem; flex-shrink: 0; padding-top: var(--space-1);">
+                            {% if notification.notification_type == 'QUERY_VERIFIED' %}
+                            ✅
+                            {% elif notification.notification_type == 'APPOINTMENT_REQUESTED' %}
+                            📅
+                            {% elif notification.notification_type == 'APPOINTMENT_ACCEPTED' %}
+                            🎉
+                            {% elif notification.notification_type == 'ACCOUNT_APPROVED' %}
+                            👨‍⚕️
+                            {% else %}
+                            🔔
+                            {% endif %}
+                        </div>
+                        <div style="flex: 1;">
+                            <p style="margin-bottom: var(--space-1); color: var(--color-text);">
+                                <strong class="{% if not notification.is_read %}unread-title{% endif %}" style="display: block; font-weight: 600;">{{ notification.title }}</strong>
+                                <span style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">{{ notification.message }}</span>
+                            </p>
+                            <span class="text-muted" style="font-size: var(--font-size-sm);">{{ notification.created_at|timesince }} ago</span>
+                        </div>
+                        {% if not notification.is_read %}
+                        <div style="align-self: center;">
+                            <form method="post" action="{% url 'notifications:mark_read' notification.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn--sm btn--ghost" style="border-radius: 50%; width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;" title="Mark as read">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-state" style="padding: var(--space-8) 0;">
+                    <p class="empty-state-icon" style="font-size: 3rem;">📭</p>
+                    <h3 style="margin-bottom: var(--space-2);">You're all caught up!</h3>
+                    <p class="text-muted">You don't have any notifications right now.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .unread-notification {
+        background-color: var(--color-primary-lighter);
+    }
+    .unread-title {
+        font-weight: bold !important;
+    }
+</style>
+{% endblock %}
